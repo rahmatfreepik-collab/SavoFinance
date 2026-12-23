@@ -4,7 +4,7 @@ GitHub Actions mengambil data publik di Linux, membandingkan seri yang tersedia 
 
 ## Mengaktifkan
 
-1. Gabungkan perubahan ini ke branch default. Pastikan GitHub Actions aktif. Workflow hanya berjalan pada branch default, dengan pemicu manual dan jadwal harian sekitar pukul 05.17 dan 17.17 WIB. GitHub bisa menunda eksekusi.
+1. Gabungkan perubahan ini ke branch default. Pastikan GitHub Actions aktif. Jadwal harian sekitar pukul 05.17 dan 17.17 WIB serta impor manual hanya berlaku pada branch default. Push perubahan kalender ke branch `calendar/**` menjalankan tes tanpa langkah impor dan tanpa secret Turso. GitHub bisa menunda eksekusi.
 2. Buka **Actions → Farrsal Calendar → Run workflow**. Biarkan **Test only** dicentang. Periksa jumlah rilis, tanggal data, dan hasil tes libSQL lokal. Uji ini tidak memerlukan kredensial Turso.
 3. Di **Settings → Secrets and variables → Actions**, buat dua repository secrets untuk database kalender yang dibaca website. Gunakan `TURSO_DATABASE_URL` untuk alamat database dan `TURSO_AUTH_TOKEN` untuk token yang dapat membaca dan menulis. Batasi izin token sesuai kebutuhan. Jangan unggah file .env, token, database, atau hasil pengumpulan ke repositori.
 4. Jalankan lagi secara manual dengan **Test only** dimatikan. Status `verified` berarti data tersimpan dan dibaca kembali. Status `unchanged` berarti isinya sama. Jadwal otomatis mencoba melakukan impor sejak workflow berada di branch default. Jika secret belum ada, impor gagal tanpa menulis.
