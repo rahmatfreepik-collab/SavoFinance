@@ -1,7 +1,7 @@
 name: Farrsal Calendar
 on:
   push:
-    branches: ['calendar/**', 'main']
+    branches: ['calendar/**']
     paths:
       - 'tools/farrsal-calendar/**'
       - '.github/workflows/farrsal-calendar.yml'
@@ -60,11 +60,7 @@ jobs:
       - name: Test writes and recovery on local libSQL
         run: node test.mjs "$RUNNER_TEMP/calendar/snapshot.json"
       - name: Update Turso and verify readback
-        if: >-
-          github.event_name == 'schedule' ||
-          (github.event_name == 'workflow_dispatch' && !inputs.dry_run) ||
-          (github.event_name == 'push' && github.ref == 'refs/heads/main' &&
-           github.event.before == '5fdf19adddab0ae84ab1f57dc5513ddc20f071bd' && github.run_attempt == '1')
+        if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && !inputs.dry_run)
         env:
           TURSO_DATABASE_URL: ${{ secrets.TURSO_DATABASE_URL }}
           TURSO_AUTH_TOKEN: ${{ secrets.TURSO_AUTH_TOKEN }}
