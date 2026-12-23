@@ -3,6 +3,12 @@
 import concurrent.futures, csv, datetime as dt, io, json, math, os, pathlib, re, subprocess, sys, zipfile
 from zoneinfo import ZoneInfo
 import xlrd
+import time
+from threading import Lock
+from urllib.parse import urlsplit
+
+bls_lock = Lock()
+
 
 D = dt.date
 today = dt.datetime.now(ZoneInfo("America/New_York")).date()
@@ -32,6 +38,10 @@ def fetch(f):
         [
             "curl",
             "-fsSL",
+            "--user-agent",
+            "FarrsalCalendar/1.0 (+https://farrsal.com/)",
+            "--connect-timeout",
+            "12",
             "--proto",
             "=https",
             "--proto-redir",
@@ -162,7 +172,12 @@ def load(f):
     if old and int(old[1]) + 2000 < today.year - 1 and (base / f).exists():
         return
     try:
-        fetch(f)
+        if not offline and urlsplit(sources[f]).hostname.endswith(".bls.gov"):
+            with bls_lock:
+                time.sleep(1)
+                fetch(f)
+        else:
+            fetch(f)
     except Exception:
         if f != yearfiles(today.year + 1)[0] or (base / f).exists():
             raise
@@ -400,7 +415,13 @@ def collect():
 
 if __name__ == "__main__":
     with concurrent.futures.ThreadPoolExecutor(4) as pool:
-        list(pool.map(load, sources))
+        tasks = {pool.submit(load, f): f for f in sources}
+        failures = []
+        for task in concurrent.futures.as_completed(tasks):
+            if task.exception() is not None:
+                failures.append(tasks[task])
+                print("Unavailable", sources[tasks[task]], flush=True)
+        check(not failures, "Unavailable sources: " + ", ".join(sorted(failures)))
     payload = collect()
     (base / "snapshot.json").write_text(
         json.dumps(payload, separators=(",", ":"), sort_keys=True, allow_nan=False)
